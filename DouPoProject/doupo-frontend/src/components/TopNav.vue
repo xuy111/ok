@@ -235,7 +235,8 @@ export default {
       localStorage.removeItem('doupo_admin')
       store.user = {}
       store.profile = null
-      this.$router.push('/login')
+      // 退出后替换掉当前受保护页面，后退不会又弹回首页再被守卫踢回来
+      this.$router.replace('/login')
     }
   }
 }

@@ -2,38 +2,44 @@
   <Teleport to="body">
     <transition name="immfade">
       <div v-if="show" class="imm" :style="fireStyle" @click="close">
+        <div class="bg"></div>
         <div class="grain"></div>
-        <div class="halo"></div>
-        <div class="ground"></div>
-
         <canvas ref="cv" class="fx"></canvas>
-
-        <div class="core">
-          <i class="flame f1"></i>
-          <i class="flame f2"></i>
-          <i class="flame f3"></i>
-          <i class="flame f4"></i>
-        </div>
 
         <button class="sound" @click.stop="toggleSound" :title="muted ? '开启音效' : '静音'">
           <span class="spk" :class="{ off: muted }"></span>
           <span class="sound-txt">{{ muted ? '已静音' : '音效开' }}</span>
         </button>
 
-        <div class="top">
-          <span class="rule"></span>
-          <span class="top-label">异火图鉴 · 观火</span>
-          <span class="rule"></span>
-          <div class="rank" v-if="item.rankNo > 0">异火榜 第 {{ item.rankNo }} 位 &nbsp;·&nbsp; {{ item.grade }}</div>
-          <div class="rank" v-else>{{ item.grade }} &nbsp;·&nbsp; {{ item.category }}</div>
-        </div>
+        <header class="top">
+          <div class="eyebrow"><i></i><span>异火图鉴 · 观火</span><i></i></div>
+          <div class="rank" v-if="item.rankNo > 0">异火榜 第 {{ item.rankNo }} 位 <b>·</b> {{ item.grade }}</div>
+          <div class="rank" v-else>{{ item.grade }} <b>·</b> {{ item.category }}</div>
+        </header>
 
-        <div class="bottom">
-          <h1 class="name">{{ item.name }}</h1>
-          <div class="divider"><i></i><span>✦</span><i></i></div>
-          <p class="quote">{{ quote }}</p>
-          <p class="tip">轻触任意处 · 或按 ESC 离火</p>
-        </div>
+        <section class="stage">
+          <div class="relic">
+            <div class="relic-aura"></div>
+            <div class="relic-ring ring-outer"></div>
+            <div class="relic-ring ring-inner"></div>
+            <div class="relic-frame">
+              <img v-if="art && artOk" :src="art" :alt="item.name" @error="artOk = false" />
+              <div v-else class="relic-fallback"><span>🔥</span><em>{{ item.name }}</em></div>
+              <div class="relic-shade"></div>
+            </div>
+            <i class="corner tl"></i><i class="corner tr"></i>
+            <i class="corner bl"></i><i class="corner br"></i>
+          </div>
+        </section>
+
+        <footer class="bottom">
+          <div class="plaque">
+            <h1 class="name">{{ item.name }}</h1>
+            <div class="divider"><i></i><span>✦</span><i></i></div>
+            <p class="quote">{{ quote }}</p>
+            <p class="tip">轻触任意处 · 或按 ESC 离火</p>
+          </div>
+        </footer>
       </div>
     </transition>
   </Teleport>
@@ -41,6 +47,7 @@
 
 <script>
 import { colorOf } from '../theme'
+import { artOf } from '../art'
 
 export default {
   name: 'ImmersiveFire',
@@ -52,6 +59,7 @@ export default {
   data() {
     return {
       muted: false,
+      artOk: true,
       particles: [],
       raf: 0,
       w: 0,
@@ -68,6 +76,9 @@ export default {
     color() {
       return colorOf(this.item && this.item.color)
     },
+    art() {
+      return artOf(this.item)
+    },
     fireStyle() {
       return {
         '--fire': this.color.hex,
@@ -81,8 +92,10 @@ export default {
   },
   watch: {
     show(v) {
-      if (v) this.enter()
-      else this.leave()
+      if (v) {
+        this.artOk = true
+        this.enter()
+      } else this.leave()
     }
   },
   beforeUnmount() {
@@ -143,7 +156,7 @@ export default {
       this._resize = resize
       window.addEventListener('resize', resize)
       this.particles = []
-      const n = Math.min(210, Math.round(this.w / 6))
+      const n = Math.min(130, Math.round(this.w / 9))
       for (let i = 0; i < n; i++) this.particles.push(this.spawn(true))
     },
     makeSprites() {
@@ -168,19 +181,19 @@ export default {
       return { hot: make(this.color.rgb, true), main: make(this.color.rgb, false) }
     },
     spawn(init) {
-      const spark = Math.random() < 0.22
+      const spark = Math.random() < 0.18
       const cx = this.w / 2
-      const baseY = this.h * 0.7
-      const life = spark ? 70 + Math.random() * 110 : 46 + Math.random() * 66
+      const baseY = this.h * 0.82
+      const life = spark ? 70 + Math.random() * 110 : 52 + Math.random() * 72
       return {
         spark,
-        x: cx + (Math.random() - 0.5) * (spark ? 140 : Math.max(60, this.w * 0.07)),
-        y: init ? baseY - Math.random() * this.h * 0.34 : baseY + Math.random() * 16,
-        vx: spark ? (Math.random() - 0.5) * 2.4 : (Math.random() - 0.5) * 0.7,
-        vy: spark ? -(1.6 + Math.random() * 3.4) : -(1.1 + Math.random() * 2.4),
+        x: cx + (Math.random() - 0.5) * (spark ? 100 : Math.max(50, this.w * 0.05)),
+        y: init ? baseY - Math.random() * this.h * 0.42 : baseY + Math.random() * 16,
+        vx: spark ? (Math.random() - 0.5) * 1.8 : (Math.random() - 0.5) * 0.5,
+        vy: spark ? -(1.2 + Math.random() * 2.6) : -(0.8 + Math.random() * 1.8),
         life: init ? Math.random() * life * 0.8 : 0,
         max: life,
-        r: spark ? 1.4 + Math.random() * 2.6 : 12 + Math.random() * 26,
+        r: spark ? 1 + Math.random() * 2 : 6 + Math.random() * 14,
         ph: Math.random() * Math.PI * 2,
         ws: 0.02 + Math.random() * 0.05
       }
@@ -206,7 +219,7 @@ export default {
         }
         const fade = p.spark ? Math.min(1, (1 - t) * 1.6) : Math.sin(Math.min(1, t * 1.15) * Math.PI) * (1 - t * 0.35)
         const size = p.spark ? p.r * (1 - t * 0.5) : p.r * (0.55 + (1 - t) * 0.75)
-        ctx.globalAlpha = Math.max(0, fade) * (p.spark ? 0.95 : 0.8)
+        ctx.globalAlpha = Math.max(0, fade) * (p.spark ? 0.72 : 0.42)
         const sprite = t < 0.24 ? this.sprites.hot : this.sprites.main
         ctx.drawImage(sprite, p.x - size, p.y - size, size * 2, size * 2)
       }
@@ -324,76 +337,40 @@ export default {
 
 <style scoped>
 .imm {
-  position: fixed; inset: 0; z-index: 9999; background: #000;
-  overflow: hidden; cursor: pointer; color: #fff;
+  position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
+  color: #fff; user-select: none;
   font-family: var(--font-sans, system-ui, sans-serif);
-  user-select: none;
+  background: #050406;
+}
+.bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 58% 52% at 50% 40%, rgba(var(--fire-rgb), .17), transparent 72%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(var(--fire-rgb), .11), transparent 68%),
+    linear-gradient(180deg, #06070a 0%, #0a0809 46%, #050405 100%);
+}
+.bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 42%, rgba(0,0,0,.72) 100%);
 }
 .grain {
-  position: absolute; inset: -50%; pointer-events: none; opacity: .05;
+  position: absolute; inset: -50%; pointer-events: none; opacity: .045; z-index: 1;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
   animation: grain 1.2s steps(3) infinite;
 }
 @keyframes grain { 0%{transform:translate(0,0)} 33%{transform:translate(-3%,2%)} 66%{transform:translate(2%,-3%)} 100%{transform:translate(0,0)} }
 
-.halo {
-  position: absolute; left: 50%; top: 50%; width: 90vmin; height: 90vmin;
-  transform: translate(-50%, -46%); pointer-events: none;
-  background: radial-gradient(circle, rgba(var(--fire-rgb), .22) 0%, rgba(var(--fire-rgb), .07) 32%, transparent 66%);
-  filter: blur(14px);
-  animation: breathe 3.4s ease-in-out infinite;
-}
-.ground {
-  position: absolute; left: 50%; top: 70%; width: 46vmin; height: 12vmin;
-  transform: translateX(-50%); pointer-events: none;
-  background: radial-gradient(ellipse, rgba(var(--fire-rgb), .4) 0%, rgba(var(--fire-rgb), .1) 45%, transparent 72%);
-  filter: blur(9px);
-  animation: breathe 2.6s ease-in-out infinite reverse;
-}
-@keyframes breathe { 0%,100%{opacity:.75; transform:translate(-50%,-46%) scale(1)} 50%{opacity:1; transform:translate(-50%,-46%) scale(1.08)} }
-.ground { animation-name: gbreathe; }
-@keyframes gbreathe { 0%,100%{opacity:.7; transform:translateX(-50%) scaleX(1)} 50%{opacity:1; transform:translateX(-50%) scaleX(1.1)} }
-
-.fx { position: absolute; inset: 0; pointer-events: none; }
-
-.core {
-  position: absolute; left: 50%; top: 50%; width: 34vmin; height: 44vmin;
-  transform: translate(-50%, -40%); pointer-events: none;
-  mix-blend-mode: screen;
-  animation: ignite .9s cubic-bezier(.16,.8,.3,1) both;
-}
-.flame {
-  position: absolute; left: 50%; bottom: 0; border-radius: 50% 50% 48% 48% / 64% 64% 36% 36%;
-  transform-origin: 50% 88%;
-  filter: blur(6px);
-}
-.f1 { width: 100%; height: 100%; left: 0; bottom: 0;
-  background: radial-gradient(ellipse at 50% 78%, rgba(255,252,240,.95) 0%, rgba(var(--fire-rgb),.8) 26%, rgba(var(--fire-rgb),.2) 58%, transparent 72%);
-  animation: sway1 1.9s ease-in-out infinite; }
-.f2 { width: 76%; height: 82%; left: 12%; bottom: 2%;
-  background: radial-gradient(ellipse at 50% 74%, rgba(255,255,240,.9) 0%, rgba(var(--fire-rgb),.92) 30%, rgba(var(--fire-d),.35) 62%, transparent 76%);
-  filter: blur(4px); animation: sway2 1.35s ease-in-out infinite; }
-.f3 { width: 48%; height: 62%; left: 26%; bottom: 5%;
-  background: radial-gradient(ellipse at 50% 70%, #fff 0%, rgba(255,248,220,.95) 24%, rgba(var(--fire-rgb),.8) 52%, transparent 74%);
-  filter: blur(2px); animation: sway3 .95s ease-in-out infinite; }
-.f4 { width: 24%; height: 40%; left: 38%; bottom: 8%;
-  background: radial-gradient(ellipse at 50% 66%, #fff 0%, rgba(255,255,240,.9) 38%, rgba(var(--fire-rgb),.6) 66%, transparent 80%);
-  filter: blur(1px); animation: sway4 .7s ease-in-out infinite; }
-@keyframes sway1 { 0%,100%{transform:rotate(-4deg) scale(1,1)} 50%{transform:rotate(5deg) scale(1.05,.96)} }
-@keyframes sway2 { 0%,100%{transform:rotate(6deg) scale(.98,1.04)} 50%{transform:rotate(-6deg) scale(1.04,.95)} }
-@keyframes sway3 { 0%,100%{transform:rotate(-8deg) scale(1.03,.96)} 50%{transform:rotate(7deg) scale(.96,1.06)} }
-@keyframes sway4 { 0%,100%{transform:rotate(10deg) scale(.95,1.05)} 50%{transform:rotate(-9deg) scale(1.06,.94)} }
-@keyframes ignite { 0%{opacity:0; transform:translate(-50%,-40%) scale(.35); filter:blur(20px)} 60%{opacity:1; filter:blur(0)} 100%{opacity:1; transform:translate(-50%,-40%) scale(1)} }
+.fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 
 .sound {
-  position: absolute; top: 22px; right: 24px; z-index: 3; cursor: pointer;
-  display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 13px;
-  border-radius: 20px; color: rgba(255,255,255,.7); font-size: 12px; letter-spacing: 1px;
-  background: rgba(255,255,255,.06); border: 1px solid rgba(var(--fire-rgb),.32);
+  position: absolute; top: 20px; right: 24px; z-index: 6; cursor: pointer;
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 13px;
+  border-radius: 18px; color: rgba(255,255,255,.66); font-size: 11px; letter-spacing: 1px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(var(--fire-rgb),.28);
   transition: .2s;
 }
-.sound:hover { color: #fff; border-color: rgba(var(--fire-rgb),.7); background: rgba(var(--fire-rgb),.12); }
-.sound-txt { opacity: .8; }
+.sound:hover { color: #fff; border-color: rgba(var(--fire-rgb),.72); background: rgba(var(--fire-rgb),.12); }
+.sound-txt { opacity: .82; }
 .spk { width: 12px; height: 12px; position: relative; display: inline-block; }
 .spk::before { content:""; position:absolute; left:0; top:4px; width:0; height:0;
   border-top:4px solid transparent; border-bottom:4px solid transparent; border-right:6px solid currentColor; }
@@ -402,45 +379,104 @@ export default {
 .spk.off::after { opacity:.25; }
 
 .top {
-  position: absolute; top: 12vh; left: 0; right: 0; text-align: center; z-index: 2;
-  animation: fadeDown 1.1s .45s ease both;
+  position: absolute; top: clamp(20px, 4vh, 46px); left: 0; right: 0;
+  text-align: center; z-index: 5; animation: fadeDown 1s .25s ease both;
 }
-.rule { display: inline-block; width: 46px; height: 1px; vertical-align: middle; margin: 0 14px;
-  background: linear-gradient(90deg, transparent, rgba(var(--fire-rgb),.8)); }
-.rule:last-of-type { background: linear-gradient(90deg, rgba(var(--fire-rgb),.8), transparent); }
-.top-label { font-size: 12px; letter-spacing: 6px; color: rgba(var(--fire-rgb),.9); }
-.rank { margin-top: 14px; font-size: 13px; letter-spacing: 3px; color: rgba(255,255,255,.5); }
+.eyebrow {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  font-size: 11px; letter-spacing: 6px; color: rgba(var(--fire-rgb), .9);
+}
+.eyebrow i { display: block; width: 48px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--fire-rgb), .75)); }
+.eyebrow i:last-child { background: linear-gradient(90deg, rgba(var(--fire-rgb), .75), transparent); }
+.rank { margin-top: 10px; font-size: 12px; letter-spacing: 3px; color: rgba(255,255,255,.46); }
+.rank b { margin: 0 6px; font-weight: 400; color: rgba(var(--fire-rgb), .8); }
+
+.stage {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  padding: 11vh 20px 17vh;
+}
+.relic {
+  position: relative; width: min(42vw, 430px); aspect-ratio: 1 / 1.08;
+  max-height: 58vh; animation: reveal 1s cubic-bezier(.16,.8,.3,1) .1s both;
+}
+.relic-aura {
+  position: absolute; inset: -24%; pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--fire-rgb), .26), transparent 62%);
+  filter: blur(26px); animation: breathe 4s ease-in-out infinite;
+}
+.relic-ring { position: absolute; pointer-events: none; border-radius: 50%; border: 1px solid rgba(var(--fire-rgb), .16); }
+.ring-outer { inset: -9%; animation: spin 30s linear infinite; }
+.ring-inner { inset: -3%; border-color: rgba(var(--fire-rgb), .3); animation: spin 22s linear infinite reverse; }
+.relic-frame {
+  position: absolute; inset: 14px; overflow: hidden;
+  border-radius: 44% 44% 8px 8px / 12% 12% 8px 8px;
+  border: 1px solid rgba(var(--fire-rgb), .5);
+  background: #0b0a09;
+  box-shadow:
+    0 0 0 5px rgba(255,255,255,.025),
+    inset 0 0 70px rgba(0,0,0,.75),
+    0 26px 80px rgba(0,0,0,.8),
+    0 0 64px rgba(var(--fire-rgb), .16);
+}
+.relic-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 28%;
+  filter: saturate(1.08) contrast(1.06); }
+.relic-shade { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 52%, rgba(0,0,0,.6) 100%); }
+.relic-fallback { position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px;
+  background: radial-gradient(circle at 50% 60%, rgba(var(--fire-rgb),.28), transparent 70%); }
+.relic-fallback span { font-size: 54px; filter: drop-shadow(0 0 22px rgba(var(--fire-rgb),.8)); }
+.relic-fallback em { font-style: normal; font-size: 16px; letter-spacing: 6px; color: rgba(255,255,255,.8); }
+.corner { position: absolute; width: 16px; height: 16px; border-style: solid; border-color: rgba(var(--fire-rgb), .7); }
+.corner.tl { left: -7px; top: -7px; border-width: 1px 0 0 1px; }
+.corner.tr { right: -7px; top: -7px; border-width: 1px 1px 0 0; }
+.corner.bl { left: -7px; bottom: -7px; border-width: 0 0 1px 1px; }
+.corner.br { right: -7px; bottom: -7px; border-width: 0 1px 1px 0; }
 
 .bottom {
-  position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; z-index: 2; padding: 0 24px;
-  animation: fadeUp 1.2s .6s ease both;
+  position: absolute; left: 0; right: 0; bottom: clamp(10px, 2.5vh, 28px); z-index: 5;
+  display: flex; justify-content: center; padding: 0 20px;
+  animation: fadeUp 1.1s .45s ease both;
+}
+.plaque {
+  width: min(92vw, 620px); text-align: center; padding: 10px 24px 8px;
+  border-top: 1px solid rgba(var(--fire-rgb), .26); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(8,8,10,.04), rgba(6,5,6,.76));
+  backdrop-filter: blur(6px);
 }
 .name {
-  margin: 0; font-size: clamp(38px, 7vw, 92px); font-weight: 500; letter-spacing: 16px;
-  font-family: "STKaiti", "KaiTi", "Songti SC", serif;
-  color: #fff; text-shadow: 0 0 30px rgba(var(--fire-rgb),.85), 0 0 80px rgba(var(--fire-rgb),.5);
+  margin: 0; font-family: "STKaiti", "KaiTi", "Songti SC", serif;
+  font-size: clamp(24px, 3.4vw, 42px); font-weight: 500; letter-spacing: 10px;
+  color: #fff6e6; text-shadow: 0 0 26px rgba(var(--fire-rgb), .6);
 }
-.divider { margin: 18px auto 14px; display: flex; align-items: center; justify-content: center; gap: 12px;
-  color: rgba(var(--fire-rgb),.8); }
-.divider i { display: block; width: 70px; height: 1px; background: linear-gradient(90deg, transparent, rgba(var(--fire-rgb),.6)); }
-.divider i:last-child { background: linear-gradient(90deg, rgba(var(--fire-rgb),.6), transparent); }
-.divider span { font-size: 12px; }
-.quote { margin: 0 auto; max-width: 620px; font-size: clamp(12px, 1.5vw, 15px); line-height: 2;
+.divider { margin: 10px auto 8px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  color: rgba(var(--fire-rgb), .8); }
+.divider i { display: block; width: 60px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--fire-rgb), .55)); }
+.divider i:last-child { background: linear-gradient(90deg, rgba(var(--fire-rgb), .55), transparent); }
+.divider span { font-size: 11px; }
+.quote { margin: 0 auto; max-width: 560px; font-size: clamp(12px, 1.4vw, 14px); line-height: 1.7;
   letter-spacing: 2px; color: rgba(255,255,255,.66); }
-.tip { margin-top: 30px; font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,.32); }
+.tip { margin-top: 8px; font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,.3); }
 
-@keyframes fadeDown { from{opacity:0; transform:translateY(-14px)} to{opacity:1; transform:none} }
-@keyframes fadeUp { from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none} }
-.immfade-enter-active, .immfade-leave-active { transition: opacity .55s ease; }
+@keyframes reveal { from { opacity: 0; transform: translateY(18px) scale(.94); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%,100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+.immfade-enter-active, .immfade-leave-active { transition: opacity .5s ease; }
 .immfade-enter-from, .immfade-leave-to { opacity: 0; }
 
 @media (max-width: 640px) {
-  .name { letter-spacing: 8px; }
-  .core { width: 52vmin; height: 60vmin; }
-  .top { top: 9vh; }
-  .bottom { bottom: 7vh; }
+  .stage { padding: 10vh 16px 20vh; }
+  .relic { width: 74vw; }
+  .eyebrow { letter-spacing: 4px; }
+  .name { letter-spacing: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flame, .halo, .ground, .grain, .core { animation: none !important; }
+  .grain, .relic, .relic-aura, .ring-outer, .ring-inner, .top, .bottom { animation: none !important; }
 }
 </style>

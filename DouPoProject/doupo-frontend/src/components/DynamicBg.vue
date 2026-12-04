@@ -4,7 +4,7 @@
     <video
       ref="vid"
       class="vid"
-      src="/bg-home.mp4"
+      :src="videoSrc"
       poster="/bg-home-poster.jpg"
       autoplay
       muted
@@ -12,6 +12,7 @@
       playsinline
       preload="auto"
       disablepictureinpicture
+      @error="onVideoError"
     ></video>
 
     <!-- 1b. 桌面壁纸：与视频互斥，由导航栏按钮切换 -->
@@ -58,6 +59,8 @@ export default {
   },
   data() {
     return {
+      // 视频文件缺失时由 onVideoError 置空，退化为 poster 静态背景，避免整页白屏
+      videoSrc: '/bg-home.mp4',
       light: document.body.classList.contains('light'),
       wallpaper: document.body.classList.contains('wallpaper'),
       sparks: []
@@ -107,6 +110,10 @@ export default {
     if (this.raf) cancelAnimationFrame(this.raf)
   },
   methods: {
+    /** 视频不存在或解码失败时，去掉 src，只保留 poster 静态背景 */
+    onVideoError() {
+      this.videoSrc = ''
+    },
     pauseVideo() {
       const v = this.$refs.vid
       if (!v) return

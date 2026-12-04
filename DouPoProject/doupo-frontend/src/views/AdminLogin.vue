@@ -71,7 +71,8 @@ export default {
           localStorage.setItem('doupo_admin', JSON.stringify(res.data))
           this.okMsg = true
           this.msg = '验证通过，正在进入后台…'
-          setTimeout(() => this.$router.push('/admin'), 500)
+          // 同样替换掉 /admin/login，避免后台首页后退回到登录页
+          setTimeout(() => this.$router.replace('/admin'), 500)
         } else {
           this.msg = (res && res.msg) || '登录失败'
         }

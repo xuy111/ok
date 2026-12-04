@@ -349,7 +349,7 @@ export default {
       if (!res) return false
       if (res.code === 401 || res.code === 403) {
         localStorage.removeItem('doupo_admin')
-        this.$router.push('/admin/login')
+        this.$router.replace('/admin/login')
         return false
       }
       return res.code === 200
@@ -449,7 +449,7 @@ export default {
     },
     async logout() {
       localStorage.removeItem('doupo_admin')
-      this.$router.push('/admin/login')
+      this.$router.replace('/admin/login')
     }
   }
 }

@@ -53,14 +53,26 @@ function read(key) {
  * - /admin 需要后台管理员登录，并且 role 必须为 0
  */
 router.beforeEach((to, from, next) => {
-  if (to.meta.needUser && !read('doupo_user')) {
+  const user = read('doupo_user')
+
+  if (to.meta.needUser && !user) {
     return next('/login')
   }
+  // 已登录还往登录页走（含浏览器后退到历史里的 /login），直接顶回首页；
+  // expired=1 是令牌失效后的主动跳转，要放行。
+  if (user && to.path === '/login' && !to.query.expired) {
+    return next({ path: '/home', replace: true })
+  }
+
   if (to.meta.needAdmin) {
     const admin = read('doupo_admin')
     if (!admin || !admin.token || admin.role !== 0) {
       return next('/admin/login')
     }
+  }
+  const admin = read('doupo_admin')
+  if (admin && admin.token && admin.role === 0 && to.path === '/admin/login' && !to.query.expired) {
+    return next({ path: '/admin', replace: true })
   }
   document.title = (to.meta.title ? to.meta.title + ' · ' : '') + '斗破苍穹 · 异火图鉴'
   next()

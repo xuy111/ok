@@ -94,7 +94,8 @@ export default {
     },
     onEnterDone() {
       this.entering = false
-      this.$router.push('/home')
+      // 用 replace 抹掉历史里的 /login，避免从首页按浏览器后退又回到登录页
+      this.$router.replace('/home')
     }
   }
 }
